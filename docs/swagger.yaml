@@ -1,0 +1,317 @@
+basePath: /
+definitions:
+  github_com_promeys_promeys-go_internal_platform_http.ErrorBody:
+    properties:
+      code:
+        type: string
+      details:
+        additionalProperties:
+          type: string
+        type: object
+      message:
+        type: string
+    type: object
+  github_com_promeys_promeys-go_internal_platform_http.Meta:
+    properties:
+      page:
+        type: integer
+      per_page:
+        type: integer
+      total:
+        type: integer
+      total_pages:
+        type: integer
+    type: object
+  github_com_promeys_promeys-go_internal_platform_http.Response:
+    properties:
+      data: {}
+      error:
+        $ref: '#/definitions/github_com_promeys_promeys-go_internal_platform_http.ErrorBody'
+      meta:
+        $ref: '#/definitions/github_com_promeys_promeys-go_internal_platform_http.Meta'
+      success:
+        type: boolean
+    type: object
+  internal_operations_customer.CreateParams:
+    properties:
+      business_id:
+        type: string
+      country:
+        type: string
+      email:
+        type: string
+      external_id:
+        type: string
+      first_name:
+        type: string
+      last_name:
+        type: string
+      metadata:
+        items:
+          type: integer
+        type: array
+      password:
+        type: string
+      phone_number:
+        type: string
+    required:
+    - country
+    - password
+    - phone_number
+    type: object
+  internal_operations_customer.Customer:
+    properties:
+      business_id:
+        type: string
+      country:
+        type: string
+      created_at:
+        type: string
+      email:
+        type: string
+      external_id:
+        type: string
+      first_name:
+        type: string
+      id:
+        type: string
+      kyc_level:
+        $ref: '#/definitions/internal_operations_customer.KYCLevel'
+      last_name:
+        type: string
+      metadata:
+        items:
+          type: integer
+        type: array
+      phone_number:
+        type: string
+      status:
+        $ref: '#/definitions/internal_operations_customer.Status'
+      updated_at:
+        type: string
+    type: object
+  internal_operations_customer.KYCLevel:
+    enum:
+    - 1
+    - 2
+    - 3
+    type: integer
+    x-enum-varnames:
+    - KYCLevelTier1
+    - KYCLevelTier2
+    - KYCLevelTier3
+  internal_operations_customer.Status:
+    enum:
+    - active
+    - inactive
+    - deleted
+    type: string
+    x-enum-varnames:
+    - StatusActive
+    - StatusInactive
+    - StatusDeleted
+  internal_operations_customer.UpdateParams:
+    properties:
+      email:
+        type: string
+      first_name:
+        type: string
+      last_name:
+        type: string
+      metadata:
+        items:
+          type: integer
+        type: array
+    type: object
+host: localhost:3000
+info:
+  contact: {}
+  description: Fintech API for Promeys - CBN-regulated financial services platform.
+  title: Promeys API
+  version: "1.0"
+paths:
+  /api/v1/customers/{id}:
+    get:
+      description: Returns a customer by their ID. Requires the customer:get permission.
+      parameters:
+      - description: Customer ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_promeys_promeys-go_internal_platform_http.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_operations_customer.Customer'
+              type: object
+        "401":
+          description: Missing or invalid token
+          schema:
+            $ref: '#/definitions/github_com_promeys_promeys-go_internal_platform_http.Response'
+        "403":
+          description: Insufficient permissions
+          schema:
+            $ref: '#/definitions/github_com_promeys_promeys-go_internal_platform_http.Response'
+        "404":
+          description: Customer not found
+          schema:
+            $ref: '#/definitions/github_com_promeys_promeys-go_internal_platform_http.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_promeys_promeys-go_internal_platform_http.Response'
+      security:
+      - BearerAuth: []
+      summary: Get customer by ID
+      tags:
+      - customers
+  /api/v1/customers/me:
+    get:
+      description: Returns the profile of the authenticated customer.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_promeys_promeys-go_internal_platform_http.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_operations_customer.Customer'
+              type: object
+        "401":
+          description: Missing or invalid token
+          schema:
+            $ref: '#/definitions/github_com_promeys_promeys-go_internal_platform_http.Response'
+        "404":
+          description: Customer not found
+          schema:
+            $ref: '#/definitions/github_com_promeys_promeys-go_internal_platform_http.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_promeys_promeys-go_internal_platform_http.Response'
+      security:
+      - BearerAuth: []
+      summary: Get current customer profile
+      tags:
+      - customers
+    patch:
+      consumes:
+      - application/json
+      description: Updates first name, last name, email, or metadata for the authenticated
+        customer. All fields are optional.
+      parameters:
+      - description: Fields to update
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_operations_customer.UpdateParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_promeys_promeys-go_internal_platform_http.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_operations_customer.Customer'
+              type: object
+        "400":
+          description: Validation error
+          schema:
+            $ref: '#/definitions/github_com_promeys_promeys-go_internal_platform_http.Response'
+        "401":
+          description: Missing or invalid token
+          schema:
+            $ref: '#/definitions/github_com_promeys_promeys-go_internal_platform_http.Response'
+        "409":
+          description: Email already in use
+          schema:
+            $ref: '#/definitions/github_com_promeys_promeys-go_internal_platform_http.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_promeys_promeys-go_internal_platform_http.Response'
+      security:
+      - BearerAuth: []
+      summary: Update current customer profile
+      tags:
+      - customers
+  /api/v1/customers/register:
+    post:
+      consumes:
+      - application/json
+      description: Creates a new customer account. Phone number must be in E.164 format
+        (e.g. +2348012345678). Country must be a two-letter ISO 3166-1 alpha-2 code.
+      parameters:
+      - description: Registration payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_operations_customer.CreateParams'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_promeys_promeys-go_internal_platform_http.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_operations_customer.Customer'
+              type: object
+        "400":
+          description: Validation error
+          schema:
+            $ref: '#/definitions/github_com_promeys_promeys-go_internal_platform_http.Response'
+        "409":
+          description: Email, phone number, BVN, NIN, or external ID already in use
+          schema:
+            $ref: '#/definitions/github_com_promeys_promeys-go_internal_platform_http.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_promeys_promeys-go_internal_platform_http.Response'
+      summary: Register a new customer
+      tags:
+      - customers
+  /health:
+    get:
+      description: Returns health status of the API, database, and Redis.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "503":
+          description: Service Unavailable
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Health check
+      tags:
+      - system
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and the JWT access token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

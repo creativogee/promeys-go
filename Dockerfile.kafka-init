@@ -1,0 +1,14 @@
+# Build kafka-init binary (topic bootstrap for all environments)
+FROM golang:1.23-alpine AS builder
+WORKDIR /app
+# Use toolchain from go.mod (e.g. 1.25) when image has older Go
+ENV GOTOOLCHAIN=auto
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /kafka-init ./cmd/kafka-init
+
+FROM alpine:3.20
+RUN apk add --no-cache ca-certificates
+COPY --from=builder /kafka-init /kafka-init
+ENTRYPOINT ["/kafka-init"]
